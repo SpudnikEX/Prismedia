@@ -1405,7 +1405,12 @@
     if (showCastControls && fullChrome) void loadGoogleCastFramework();
 
     const handleKey = (event: KeyboardEvent) => {
-      if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) return;
+      if (
+        event.target instanceof HTMLInputElement ||
+        event.target instanceof HTMLTextAreaElement ||
+        event.target instanceof HTMLSelectElement ||
+        (event.target instanceof HTMLElement && event.target.isContentEditable)
+      ) return;
       switch (event.key.toLowerCase()) {
         case " ":
         case "k":
