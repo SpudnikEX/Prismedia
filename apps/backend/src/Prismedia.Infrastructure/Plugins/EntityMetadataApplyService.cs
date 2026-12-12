@@ -214,6 +214,10 @@ public sealed partial class EntityMetadataApplyService : IEntityMetadataPatchSer
 
         await ApplyScopedRelationshipFieldsAsync(entity, fields, patch, now, cancellationToken);
 
+         if (fields.Contains("related")) {
+            await ReplaceRelatedAsync(entity, patch.Related ?? [], now, cancellationToken);
+        }
+        
         if (fields.Contains("dates")) {
             await ReplaceDatesAsync(entity.Id, patch.Dates, now, cancellationToken);
         }
