@@ -28,6 +28,7 @@
   } from "$lib/components/entities/EntityDetail.svelte";
   import EntityGrid from "$lib/components/entities/EntityGrid.svelte";
   import RelatedEntitiesSection from "$lib/components/entities/RelatedEntitiesSection.svelte";
+  import { loadRelatedLinks, type RelatedLinks } from "$lib/entities/related-links";
   import { searchStudios } from "$lib/entities/entity-detail-search";
   import { useIdentifyDetailAction } from "$lib/components/identify/use-identify-detail-action.svelte";
   import { redirectHiddenEntityNotFound } from "$lib/nsfw/hidden-entity";
@@ -35,6 +36,8 @@
   import { useAppChrome } from "$lib/stores/app-chrome.svelte";
 
   type LoadState = "loading" | "ready" | "error";
+
+  let relatedLinks = $state<RelatedLinks>({ cards: [], pickItems: [] });
 
   const nsfw = useNsfw();
   const appChrome = useAppChrome();
@@ -82,6 +85,7 @@
       const id = page.params.id ?? "";
       studio = unwrapGenerated<StudioDetail>(await getStudio(id), `Failed to fetch studio ${id}`);
       await loadRelated(id);
+      relatedLinks = await loadRelatedLinks(id);
       loadState = "ready";
     } catch (err) {
       if (redirectHiddenEntityNotFound(err, nsfw.mode)) return;
@@ -147,6 +151,9 @@
       onFavoriteToggle={handleFavoriteToggle}
       onOrganizedToggle={handleOrganizedToggle}
       onMetadataSave={handleMetadataSave}
+      relatedItems={relatedLinks.pickItems}
+      relatedSearch={searchStudios}
+      relatedLabel="Related studios"
       {ratingBusy}
       posterSize="large"
       actionButtons={heroActions}
@@ -178,11 +185,9 @@
     {/if}
 
     <RelatedEntitiesSection
-      entityId={studio.id}
-      kind={studio.kind}
-      onSearch={searchStudios}
+      cards={relatedLinks.cards}
+      prefsKey={`studio-${studio.id}-related`}
       label="Related studios"
-      placeholder="Search studios…"
     />
   {/if}
 </div>
