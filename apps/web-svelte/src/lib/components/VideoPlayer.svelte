@@ -1969,24 +1969,53 @@
     visibility: hidden;
   }
 
-  .prismedia-player-surface:fullscreen,
-  .prismedia-player-surface:-webkit-full-screen {
+  .prismedia-player-surface:fullscreen {
     background: #000;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    display: block;
+    height: 100vh;
     height: 100dvh;
     inset: 0;
+    margin: 0;
+    overflow: hidden;
     position: fixed;
     width: 100vw;
   }
 
-  .prismedia-player-surface:fullscreen .prismedia-media-engine,
+  .prismedia-player-surface:-webkit-full-screen {
+    background: #000;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    display: block;
+    height: 100vh;
+    height: 100dvh;
+    inset: 0;
+    margin: 0;
+    overflow: hidden;
+    position: fixed;
+    width: 100vw;
+  }
+
+  .prismedia-player-surface:fullscreen .prismedia-media-engine {
+    aspect-ratio: auto;
+    height: 100%;
+    inset: 0;
+    max-height: none;
+    max-width: none;
+    position: absolute;
+    width: 100%;
+  }
+
   .prismedia-player-surface:-webkit-full-screen .prismedia-media-engine {
     aspect-ratio: auto;
     height: 100%;
+    inset: 0;
+    max-height: none;
     max-width: none;
-    position: relative;
+    position: absolute;
     width: 100%;
   }
 
