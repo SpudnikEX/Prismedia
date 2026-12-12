@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { untrack } from "svelte";
   import { page } from "$app/state";
   import { Film } from "@lucide/svelte";
   import EntityDetailSkeleton from "$lib/components/entities/EntityDetailSkeleton.svelte";
@@ -56,8 +56,9 @@
 
   const dates = $derived(card?.dates ?? []);
 
-  onMount(() => {
-    void loadStudio();
+  $effect(() => {
+    page.params.id;
+    untrack(() => void loadStudio());
   });
 
   $effect(() => {
