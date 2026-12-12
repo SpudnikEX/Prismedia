@@ -122,7 +122,7 @@
   const asset = $derived(getThumbnailAsset(card, hoverBroken || isSpriteHover ? null : pointerRatio));
   const aspectRatio = $derived(toAspectRatioValue(card.aspectRatio));
   const imageOnly = $derived(mediaOnly);
-  const imageFit = $derived(card.entity.kind === "person" ? "contain" : (card.fit ?? "cover"));
+  const imageFit = "contain";
   const isLogoLikeArtwork = $derived(card.cover?.role === "logo" || card.entity.kind === "studio");
   const placeholderIcon = $derived(iconForKind(card.entity.kind));
   const sequenceRestCover = $derived(
