@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { untrack } from "svelte";
   import { page } from "$app/state";
   import { Film, Layers, BookOpen, Music, User } from "@lucide/svelte";
   import EntityDetailSkeleton from "$lib/components/entities/EntityDetailSkeleton.svelte";
@@ -75,8 +75,9 @@
     return rows;
   });
 
-  onMount(() => {
-    void loadPerson();
+  $effect(() => {
+    page.params.id;
+    untrack(() => void loadPerson());
   });
 
   $effect(() => {
