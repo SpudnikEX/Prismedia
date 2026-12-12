@@ -27,6 +27,8 @@
     type EntityMetadataUpdateRequest,
   } from "$lib/components/entities/EntityDetail.svelte";
   import EntityGrid from "$lib/components/entities/EntityGrid.svelte";
+  import RelatedEntitiesSection from "$lib/components/entities/RelatedEntitiesSection.svelte";
+  import { searchPeople } from "$lib/entities/entity-detail-search";
   import { useIdentifyDetailAction } from "$lib/components/identify/use-identify-detail-action.svelte";
   import MetadataCard from "$lib/components/MetadataCard.svelte";
   import { redirectHiddenEntityNotFound } from "$lib/nsfw/hidden-entity";
@@ -203,6 +205,14 @@
         />
       </section>
     {/if}
+
+    <RelatedEntitiesSection
+      entityId={person.id}
+      kind={person.kind}
+      onSearch={searchPeople}
+      label="Related people"
+      placeholder="Search people…"
+    />
   {/if}
 </div>
 
