@@ -28,6 +28,7 @@
   } from "$lib/components/entities/EntityDetail.svelte";
   import EntityGrid from "$lib/components/entities/EntityGrid.svelte";
   import RelatedEntitiesSection from "$lib/components/entities/RelatedEntitiesSection.svelte";
+  import { loadRelatedLinks, type RelatedLinks } from "$lib/entities/related-links";
   import { searchPeople } from "$lib/entities/entity-detail-search";
   import { useIdentifyDetailAction } from "$lib/components/identify/use-identify-detail-action.svelte";
   import MetadataCard from "$lib/components/MetadataCard.svelte";
@@ -36,6 +37,8 @@
   import { useAppChrome } from "$lib/stores/app-chrome.svelte";
 
   type LoadState = "loading" | "ready" | "error";
+
+  let relatedLinks = $state<RelatedLinks>({ cards: [], pickItems: [] });
 
   const nsfw = useNsfw();
   const appChrome = useAppChrome();
@@ -101,6 +104,7 @@
       const id = page.params.id ?? "";
       person = unwrapGenerated<PersonDetail>(await getPerson(id), `Failed to fetch person ${id}`);
       await loadRelated(id);
+      relatedLinks = await loadRelatedLinks(id);
       loadState = "ready";
     } catch (err) {
       if (redirectHiddenEntityNotFound(err, nsfw.mode)) return;
@@ -166,6 +170,9 @@
       onFavoriteToggle={handleFavoriteToggle}
       onOrganizedToggle={handleOrganizedToggle}
       onMetadataSave={handleMetadataSave}
+      relatedItems={relatedLinks.pickItems}
+      relatedSearch={searchPeople}
+      relatedLabel="Related people"
       {ratingBusy}
       posterSize="large"
       actionButtons={heroActions}
@@ -208,11 +215,9 @@
     {/if}
 
     <RelatedEntitiesSection
-      entityId={person.id}
-      kind={person.kind}
-      onSearch={searchPeople}
+      cards={relatedLinks.cards}
+      prefsKey={`person-${person.id}-related`}
       label="Related people"
-      placeholder="Search people…"
     />
   {/if}
 </div>
