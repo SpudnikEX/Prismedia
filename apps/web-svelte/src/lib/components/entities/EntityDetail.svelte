@@ -117,6 +117,9 @@
     afterBody,
     extraSections,
     sectionContent,
+    relatedItems,
+    relatedSearch,
+    relatedLabel = "Related",
   }: Props = $props();
 
   let favoriteAnimating = $state(false);
@@ -399,6 +402,7 @@
 
   function startEdit(tab?: EntityDetailTab) {
     const nextDraft = draftFromCard(card, { isFavorite, isNsfw, isOrganized });
+    if (relatedItems && relatedSearch) nextDraft.relatedPicks = [...relatedItems];
     initialDraft = { ...nextDraft };
     editDraft = { ...nextDraft };
     editingTabId = tab?.id ?? "__standalone__";
@@ -766,6 +770,16 @@
       keyLabel="Provider"
       valueLabel="ID"
     />
+    {#if relatedSearch && editDraft.relatedPicks}
+      <EntityPicker
+        values={editDraft.relatedPicks}
+        onChange={(v) => (editDraft.relatedPicks = v)}
+        onSearch={async (query) => ((await relatedSearch?.(query)) ?? []).filter((item) => item.id !== card.entity.id)}
+        label={relatedLabel}
+        placeholder="Search…"
+        helper="Links are two-way: each one also shows on the other page."
+      />
+    {/if}
   </section>
 {/snippet}
 
