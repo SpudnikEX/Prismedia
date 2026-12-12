@@ -216,6 +216,39 @@ public sealed partial class EntityMetadataApplyService {
         entity.UpdatedAt = now;
     }
 
+    /// <summary>
+    /// Replaces an entity's manual "related" links and keeps them two-way: every related entity
+    /// also gets a link back, and links back from entities that were removed are deleted.
+    /// </summary>
+    private async Task ReplaceRelatedAsync(EntityRow entity, IReadOnlyList<Guid> relatedIds, DateTimeOffset now, CancellationToken cancellationToken) {
+        var code = RelationshipKind.Related.ToCode();
+        var wantedIds = relatedIds.Where(id => id != Guid.Empty && id != entity.Id).Distinct().ToList();
+        var targets = await _db.Entities
+            .Where(row => wantedIds.Contains(row.Id))
+            .ToDictionaryAsync(row => row.Id, cancellationToken);
+
+        // Remember where this entity sat in each partner's list so re-saving keeps their order.
+        var reverseLinks = await _db.EntityRelationshipLinks
+            .Where(row => row.TargetEntityId == entity.Id && row.RelationshipCode == code)
+            .ToArrayAsync(cancellationToken);
+        var reverseSortOrders = reverseLinks.ToDictionary(row => row.EntityId, row => row.SortOrder);
+
+        await RemoveRelationshipAsync(entity.Id, code, cancellationToken);
+        _db.EntityRelationshipLinks.RemoveRange(reverseLinks);
+
+        var order = 0;
+        foreach (var id in wantedIds) {
+            if (!targets.TryGetValue(id, out var target)) {
+                continue;
+            }
+
+            AddRelationship(entity.Id, code, "Related", target.Id, target.KindCode, order++, null, now);
+            var reverseOrder = reverseSortOrders.TryGetValue(target.Id, out var existingOrder) ? existingOrder : int.MaxValue;
+            AddRelationship(target.Id, code, "Related", entity.Id, entity.KindCode, reverseOrder, null, now);
+            target.UpdatedAt = now;
+        }
+    }
+    
     private async Task RemoveRelationshipAsync(Guid entityId, string code, CancellationToken cancellationToken) {
         var existing = await _db.EntityRelationshipLinks
             .Where(row => row.EntityId == entityId && row.RelationshipCode == code)
