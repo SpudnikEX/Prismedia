@@ -35,6 +35,8 @@ export interface EntityDetailEditDraft {
   isFavorite: boolean;
   isNsfw: boolean;
   isOrganized: boolean;
+  /** Two-way "related" links; only set when the page supports them. */
+  relatedPicks?: EntityPickerItem[];
 }
 
 export interface EntityMetadataPatch {
@@ -49,6 +51,7 @@ export interface EntityMetadataPatch {
   stats: Record<string, number>;
   positions: Record<string, number>;
   classification?: string | null;
+  related?: string[] | null;
   rating?: number | null;
   flags?: {
     isFavorite?: boolean | null;
@@ -286,6 +289,10 @@ export function buildMetadataUpdate(activeSections: EditableSection[], draft: En
   if (hasSection("classification")) {
     addField("classification");
     patch.classification = draft.classification.trim() ? draft.classification.trim() : null;
+  }
+  if (draft.relatedPicks) {
+    addField("related");
+    patch.related = draft.relatedPicks.map((p) => p.id);
   }
   if (hasSection("rating") && !hasSection("description")) {
     addField("rating");
