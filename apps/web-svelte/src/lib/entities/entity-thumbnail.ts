@@ -193,7 +193,7 @@ export function aspectRatioForKind(kind: string): EntityThumbnailAspectRatio {
   if (kind === ENTITY_KIND.movie || kind === ENTITY_KIND.videoSeries || kind === ENTITY_KIND.videoSeason) return "poster";
   if (kind === ENTITY_KIND.book || kind === ENTITY_KIND.bookAuthor || kind === ENTITY_KIND.bookChapter || kind === ENTITY_KIND.bookPage || kind === ENTITY_KIND.bookVolume) return "poster";
   if (kind === ENTITY_KIND.person) return { width: 4, height: 5 };
-  if (kind === ENTITY_KIND.studio) return "wide";
+  if (kind === ENTITY_KIND.studio) return "square";
   if (kind === ENTITY_KIND.collection) return "video";
   return "square";
 }
