@@ -175,6 +175,14 @@
         />
       </section>
     {/if}
+
+    <RelatedEntitiesSection
+      entityId={studio.id}
+      kind={studio.kind}
+      onSearch={searchStudios}
+      label="Related studios"
+      placeholder="Search studios…"
+    />
   {/if}
 </div>
 
