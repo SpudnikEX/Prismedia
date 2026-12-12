@@ -49,6 +49,10 @@
     void load(id);
   });
 
+  $effect(() => {
+    if (!editable) editing = false;
+  });
+
   function startEdit() {
     draft = [...current];
     error = null;
