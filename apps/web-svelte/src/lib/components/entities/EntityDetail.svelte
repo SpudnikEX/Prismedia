@@ -1511,7 +1511,7 @@
     display: grid;
     gap: 0;
     min-width: 0;
-    overflow: hidden;
+    overflow-x: clip;
   }
 
   .entity-detail > * {
@@ -2327,7 +2327,7 @@
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.035),
       0 10px 30px rgba(0, 0, 0, 0.24);
-    overflow: hidden;
+    overflow-x: clip;
   }
 
   .detail-content-card--tabbed {
