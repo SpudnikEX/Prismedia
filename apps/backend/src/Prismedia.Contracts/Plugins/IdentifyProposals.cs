@@ -51,6 +51,9 @@ public sealed record EntityMetadataPatch(
 
     /// <summary>Optional shared user-state flags.</summary>
     public EntityMetadataFlagsPatch? Flags { get; init; }
+
+    /// <summary>Optional entity ids to link as two-way "related" entities when the related field is applied.</summary>
+    public IReadOnlyList<Guid>? Related { get; init; }
 }
 
 /// <summary>
