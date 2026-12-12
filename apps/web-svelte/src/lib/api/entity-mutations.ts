@@ -39,6 +39,7 @@ export interface EntityMetadataPatch {
   stats: Record<string, number>;
   positions: Record<string, number>;
   classification?: string | null;
+  related?: string[] | null;
   rating?: number | null;
   flags?: {
     isFavorite?: boolean | null;
