@@ -1,5 +1,6 @@
 import type { LucideIcon } from "@lucide/svelte";
 import type { Snippet } from "svelte";
+import type { EntityPickerItem } from "$lib/components/forms/EntityPicker.svelte";
 import type { CreditRoleCode, EntityFileRoleCode } from "$lib/entities/entity-codes";
 import type { EntityDetailCard } from "$lib/entities/entity-detail";
 import type {
@@ -87,6 +88,12 @@ export interface EntityDetailProps {
   extraSections?: Snippet;
   /** Custom content for route-provided sections. Core section IDs render built-in detail content. */
   sectionContent?: Snippet<[EntityDetailSection]>;
+  /** Current two-way "related" links. Set together with relatedSearch to show the Related picker in edit mode. */
+  relatedItems?: EntityPickerItem[];
+  /** Search used by the Related picker. */
+  relatedSearch?: (query: string) => Promise<EntityPickerItem[]>;
+  /** Label for the Related picker. */
+  relatedLabel?: string;
 }
 
 export type { EntityMetadataPatch, EntityMetadataUpdateRequest };
