@@ -33,7 +33,7 @@ internal sealed class ReferenceCountContributor(PrismediaDbContext db) : IThumbn
         // source kind; a source linked under several relationship codes (e.g. cast and director)
         // counts once per kind via COUNT(DISTINCT source id).
         var grouped = await db.EntityRelationshipLinks.AsNoTracking()
-            .Where(link => targetIds.Contains(link.TargetEntityId))
+            .Where(link => targetIds.Contains(link.TargetEntityId) && link.RelationshipCode != "related"))
             .Join(
                 db.Entities.AsNoTracking(),
                 link => link.EntityId,
