@@ -935,13 +935,6 @@
       auto;
   }
 
-  .media.has-logo-art {
-    background:
-      radial-gradient(circle at 34% 24%, rgb(255 255 255 / 0.32), transparent 34%),
-      linear-gradient(135deg, rgb(232 221 190 / 0.92) 0%, rgb(150 134 96 / 0.72) 45%, rgb(22 25 29 / 0.94) 100%),
-      #b7aa86;
-  }
-
   .entity-thumbnail.is-image-only .media {
     border-radius: 5px;
   }
@@ -970,7 +963,7 @@
   }
 
   .media.has-logo-art img {
-    padding: clamp(0.25rem, 3%, 0.5rem);
+    padding: 0.2rem;
     object-fit: contain !important;
     filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.42));
   }
