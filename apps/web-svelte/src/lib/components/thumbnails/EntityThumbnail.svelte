@@ -963,7 +963,7 @@
   }
 
   .media.has-logo-art img {
-    padding: 0.2rem;
+    padding: 0.5rem;
     object-fit: contain !important;
     filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.42));
   }
