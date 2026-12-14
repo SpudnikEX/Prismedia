@@ -1168,13 +1168,13 @@
     gap: 0.25rem;
   }
 
-  .favorite-badge {
+  .badge.favorite-badge {
     color: #ff8fb4;
     border-color: rgb(255 120 170 / 0.42);
     background: rgb(40 10 22 / 0.76);
   }
 
-  .organized-badge {
+  .badge.organized-badge {
     color: #8ee0a6;
     border-color: rgb(110 220 150 / 0.4);
     background: rgb(10 32 18 / 0.76);
