@@ -6,12 +6,14 @@
     BookOpen,
     Building2,
     Calendar,
+    CircleCheck,
     Clock3,
     Disc3,
     Film,
     Flame,
     FolderOpen,
     Hash,
+    Heart,
     Image,
     Images,
     Layers,
@@ -21,7 +23,7 @@
     Users,
   } from "@lucide/svelte";
   import { acquisitionStatusDisplay } from "$lib/requests/acquisition-status-display";
-  import { getRatingValue, isNsfw, isWanted } from "$lib/api/capabilities";
+  import { getFlagsCapability, getRatingValue, isNsfw, isWanted } from "$lib/api/capabilities";
   import OverflowTicker from "$lib/components/OverflowTicker.svelte";
   import {
     getThumbnailAsset,
@@ -321,6 +323,8 @@
   });
   const hoverable = $derived(hasHoverPreview(card) && !hoverBroken && !spriteError);
   const nsfw = $derived(isNsfw(card.entity.capabilities));
+  const favorite = $derived(getFlagsCapability(card.entity.capabilities)?.isFavorite === true);
+  const organized = $derived(getFlagsCapability(card.entity.capabilities)?.isOrganized === true);
   const wanted = $derived(isWanted(card.entity.capabilities));
   // A wanted item's badge reflects what its acquisition is doing (icon + short label + tone), so its
   // state reads from the grid — falling back to a plain "Wanted" when no acquisition status is known.
@@ -675,7 +679,7 @@
       />
     {/if}
 
-    {#if (wanted && showWantedBadge) || nsfw}
+    {#if (wanted && showWantedBadge) || nsfw || favorite || organized}
       <div class="badges top-badges">
         {#if wanted && showWantedBadge}
           {@const WantedIcon = wantedDisplay.icon}
@@ -684,10 +688,24 @@
             <span class="wanted-label">{wantedDisplay.label}</span>
           </span>
         {/if}
-        {#if nsfw}
-          <span class="badge danger icon-only" title="NSFW" aria-label="NSFW">
-            <Flame size={13} />
-          </span>
+        {#if nsfw || favorite || organized}
+          <div class="flag-stack">
+            {#if nsfw}
+              <span class="badge danger icon-only" title="NSFW" aria-label="NSFW">
+                <Flame size={13} />
+              </span>
+            {/if}
+            {#if favorite}
+              <span class="badge favorite-badge icon-only" title="Favorite" aria-label="Favorite">
+                <Heart size={13} fill="currentColor" />
+              </span>
+            {/if}
+            {#if organized}
+              <span class="badge organized-badge icon-only" title="Organized" aria-label="Organized">
+                <CircleCheck size={13} />
+              </span>
+            {/if}
+          </div>
         {/if}
       </div>
     {/if}
@@ -1139,6 +1157,27 @@
 
   .top-badges {
     top: 0.45rem;
+    align-items: flex-start;
+  }
+
+  /* NSFW / favorite / organized icons stacked in a column under each other. */
+  .flag-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.25rem;
+  }
+
+  .favorite-badge {
+    color: #ff8fb4;
+    border-color: rgb(255 120 170 / 0.42);
+    background: rgb(40 10 22 / 0.76);
+  }
+
+  .organized-badge {
+    color: #8ee0a6;
+    border-color: rgb(110 220 150 / 0.4);
+    background: rgb(10 32 18 / 0.76);
   }
 
   /* Position / episode chip: pinned to the TOP-left corner so it balances the wanted/NSFW badges on
