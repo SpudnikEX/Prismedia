@@ -812,6 +812,19 @@
     }
   }
 
+  // Going Back restores the page number you were on, but the list reloads only the
+  // first batch of results. Load forward until the restored page has cards to show.
+  let restoringPage = false;
+  $effect(() => {
+    const target = currentPageIndex;
+    if (loading || restoringPage || target <= 0 || !hasMore || !onLoadMore) return;
+    if (visibleCards.length > target * pageSize) return;
+    restoringPage = true;
+    void ensurePageLoaded(target).finally(() => {
+      restoringPage = false;
+    });
+  });
+
   async function goToNextPage() {
     if (currentPageIndex < pageCount - 1) {
       // If the next page exists locally, just jump. If it doesn't (we know the
