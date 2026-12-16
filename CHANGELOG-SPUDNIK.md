@@ -19,6 +19,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ### Fixed
 
+- **The Files page jumped back to the whole library** a few seconds after opening a subfolder. A slow, older folder request could finish last and replace the folder you were looking at. Clicking a folder also no longer loads its details twice.
 - **Fullscreen video in Firefox** (desktop and Android) now fills the whole screen instead of stopping short of the bottom. Firefox ignored the fullscreen styles because the standard and `-webkit-` selectors shared one rule. Also submitted upstream as a pull request.
 - **Studio logos were tiny** inside their cards because of oversized padding.
 - **The Cast picker dropdown was cut off** at the bottom of the edit page. Detail pages no longer clip dropdowns and popups at the bottom edge.
