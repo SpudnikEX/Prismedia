@@ -7,7 +7,8 @@
   import EntityDetailSkeleton from "$lib/components/entities/EntityDetailSkeleton.svelte";
   import { fetchBook, type BookDetail } from "$lib/api/media";
   import { fetchEntity, type EntityCardFull } from "$lib/api/entities";
-  import { updateEntityMetadata } from "$lib/api/entity-mutations";
+  import { updateEntityFlags, updateEntityMetadata, updateEntityRating } from "$lib/api/entity-mutations";
+  import { toggleOptimisticEntityFlag, updateOptimisticEntityRating } from "$lib/entities/entity-detail-state";
   import { updateEntityProgress } from "$lib/api/playback";
   import { entityCardToDetailCard, type EntityDetailCardFull } from "$lib/entities/entity-detail";
   import { refreshAfterManagedFileRevert } from "$lib/entities/entity-file-management";
@@ -43,6 +44,7 @@
   let book = $state<BookDetail | null>(null);
   let volume = $state<EntityCardFull | null>(null);
   let chapterDetails = $state.raw<EntityCardFull[]>([]);
+  let ratingBusy = $state(false);
   let chapterCards = $state<EntityThumbnailCard[]>([]);
   let errorMessage: string | null = $state(null);
   let lastNsfwMode = $state(nsfw.mode);
@@ -182,6 +184,26 @@
     }
   }
 
+  async function handleRatingChange(value: number | null) {
+    if (!volume || ratingBusy) return;
+    ratingBusy = true;
+    try {
+      await updateOptimisticEntityRating(volume, value, (next) => (volume = next), updateEntityRating);
+    } finally {
+      ratingBusy = false;
+    }
+  }
+
+  async function handleFavoriteToggle() {
+    if (!volume) return;
+    await toggleOptimisticEntityFlag(volume, "isFavorite", (next) => (volume = next), updateEntityFlags);
+  }
+
+  async function handleOrganizedToggle() {
+    if (!volume) return;
+    await toggleOptimisticEntityFlag(volume, "isOrganized", (next) => (volume = next), updateEntityFlags);
+  }
+
   async function handleMetadataSave(request: EntityMetadataUpdateRequest) {
     if (!volume) return;
     await updateEntityMetadata(volume.id, request, { kind: volume.kind });
@@ -255,7 +277,11 @@
   {:else if card && volume && book}
     <EntityDetail
       {card}
+      onRatingChange={handleRatingChange}
+      onFavoriteToggle={handleFavoriteToggle}
+      onOrganizedToggle={handleOrganizedToggle}
       onMetadataSave={handleMetadataSave}
+      {ratingBusy}
       posterSize="large"
       tabs={detailTabs}
       sections={detailSections}
