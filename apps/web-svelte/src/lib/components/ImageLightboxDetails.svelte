@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { Users } from "@lucide/svelte";
   import { fetchImage, type ImageDetail } from "$lib/api/media";
   import {
     updateEntityFlags,
@@ -12,8 +11,15 @@
     toggleOptimisticEntityFlag,
     updateOptimisticEntityRating,
   } from "$lib/entities/entity-detail-state";
-  import { entityCardToDetailCard, type EntityDetailCardFull } from "$lib/entities/entity-detail";
+  import {
+    entityCardToDetailCard,
+    type EntityDetailCardFull,
+    type EntityDetailCredit,
+    type EntityDetailTag,
+  } from "$lib/entities/entity-detail";
+  import { hydrateStandardRelationshipCards } from "$lib/entities/entity-relationship-thumbnails";
   import { resolveEntityHref } from "$lib/entities/entity-routes";
+  import type { EntityKindCode } from "$lib/entities/entity-codes";
   import EntityDetail, {
     type EntityMetadataUpdateRequest,
   } from "$lib/components/entities/EntityDetail.svelte";
@@ -33,14 +39,23 @@
   let image = $state<ImageDetail | null>(null);
   let errorMessage: string | null = $state(null);
   let ratingBusy = $state(false);
+  let relationshipCredits = $state<EntityDetailCredit[]>([]);
+  let relationshipStudio = $state<EntityDetailCredit | null>(null);
+  let relationshipTags = $state<EntityDetailTag[]>([]);
 
+  // Same as the image page: studio, people and tags come from the image's relationships,
+  // which have to be loaded separately from the image itself.
   const card = $derived.by((): EntityDetailCardFull | null => {
     if (!image) return null;
-    return entityCardToDetailCard(image);
+    return {
+      ...entityCardToDetailCard(image),
+      tags: relationshipTags,
+      credits: relationshipCredits,
+      studio: relationshipStudio,
+    };
   });
 
-  const studio = $derived.by((): { id: string; title: string } | null => null);
-  const credits = $derived.by((): Array<{ id: string; title: string }> => []);
+  const studio = $derived(relationshipStudio);
   const dates = $derived.by(() => {
     if (!image) return [];
     const cap = getCapability(image.capabilities, CAPABILITY_KIND.dates);
@@ -58,8 +73,12 @@
     errorMessage = null;
     try {
       const next = await fetchImage(entityId);
+      const relationships = await hydrateStandardRelationshipCards(next);
       if (loadedEntityId !== entityId) return;
       image = next;
+      relationshipCredits = relationships.credits;
+      relationshipStudio = relationships.studio;
+      relationshipTags = relationships.relationshipTags;
       loadState = "ready";
     } catch (err) {
       if (loadedEntityId !== entityId) return;
@@ -117,7 +136,7 @@
     >
       {#snippet heroMeta()}
         {#if studio}
-          <a href={resolveEntityHref("studio", studio.id)} class="meta-item is-studio">{studio.title}</a>
+          <a href={resolveEntityHref(studio.kind as EntityKindCode, studio.id)} class="meta-item is-studio">{studio.title}</a>
         {/if}
         {#each dates as date, i (date.code)}
           {#if studio || i > 0}
@@ -125,24 +144,6 @@
           {/if}
           <span class="meta-item">{date.value}</span>
         {/each}
-      {/snippet}
-
-      {#snippet afterBody()}
-        {#if credits.length > 0}
-          <div class="credits-section">
-            <h2 class="section-label">
-              <Users class="h-4 w-4" />
-              People
-            </h2>
-            <div class="credits-grid">
-              {#each credits as person (person.id)}
-                <a href={resolveEntityHref("person", person.id)} class="credit-chip">
-                  {person.title}
-                </a>
-              {/each}
-            </div>
-          </div>
-        {/if}
       {/snippet}
     </EntityDetail>
   {/if}
@@ -205,46 +206,6 @@
     margin: 0 0.5rem;
     background: var(--color-text-muted, #8a93a6);
     opacity: 0.5;
-  }
-
-  /* Edge padding comes from EntityDetail's .detail-after-body. */
-  .credits-section {
-    border-top: 1px solid var(--color-border, #1c2235);
-    padding-top: 1rem;
-  }
-
-  .section-label {
-    display: flex;
-    align-items: center;
-    gap: 0.45rem;
-    margin: 0 0 0.75rem;
-    font-family: var(--font-mono, "JetBrains Mono", monospace);
-    font-size: 0.68rem;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--color-text-muted, #8a93a6);
-  }
-
-  .credits-grid {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.35rem;
-  }
-
-  .credit-chip {
-    padding: 0.22rem 0.55rem;
-    font-size: 0.75rem;
-    color: var(--color-text-secondary, #c4c9d4);
-    border: 1px solid var(--color-border, #1c2235);
-    background: var(--color-surface-3, #151a28);
-    text-decoration: none;
-    transition: border-color 0.15s, color 0.15s;
-  }
-
-  .credit-chip:hover {
-    color: var(--color-text-accent, #c49a5a);
-    border-color: var(--color-accent-overlay-medium);
   }
 
   @keyframes pulse {
