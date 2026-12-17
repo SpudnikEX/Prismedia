@@ -7,7 +7,8 @@
   import EntityDetailSkeleton from "$lib/components/entities/EntityDetailSkeleton.svelte";
   import { fetchBook, type BookDetail } from "$lib/api/media";
   import { fetchEntity, type EntityCardFull } from "$lib/api/entities";
-  import { updateEntityMetadata } from "$lib/api/entity-mutations";
+  import { updateEntityFlags, updateEntityMetadata, updateEntityRating } from "$lib/api/entity-mutations";
+  import { toggleOptimisticEntityFlag, updateOptimisticEntityRating } from "$lib/entities/entity-detail-state";
   import { updateEntityProgress } from "$lib/api/playback";
   import { entityCardToDetailCard, type EntityDetailCardFull } from "$lib/entities/entity-detail";
   import {
@@ -41,6 +42,7 @@
   let lastNsfwMode = $state(nsfw.mode);
   let pageCards = $state<EntityThumbnailCard[]>([]);
   let chapterSummaries = $state.raw<BookReaderChapter[]>([]);
+  let ratingBusy = $state(false);
 
   const bookId = $derived(page.params.id ?? "");
   const chapterId = $derived(page.params.chapterId ?? "");
@@ -195,6 +197,26 @@
     }));
   }
 
+  async function handleRatingChange(value: number | null) {
+    if (!chapter || ratingBusy) return;
+    ratingBusy = true;
+    try {
+      await updateOptimisticEntityRating(chapter, value, (next) => (chapter = next), updateEntityRating);
+    } finally {
+      ratingBusy = false;
+    }
+  }
+
+  async function handleFavoriteToggle() {
+    if (!chapter) return;
+    await toggleOptimisticEntityFlag(chapter, "isFavorite", (next) => (chapter = next), updateEntityFlags);
+  }
+
+  async function handleOrganizedToggle() {
+    if (!chapter) return;
+    await toggleOptimisticEntityFlag(chapter, "isOrganized", (next) => (chapter = next), updateEntityFlags);
+  }
+
   async function handleMetadataSave(request: EntityMetadataUpdateRequest) {
     if (!chapter) return;
     await updateEntityMetadata(chapter.id, request, { kind: chapter.kind });
@@ -252,7 +274,11 @@
   {:else if card && chapter && book}
     <EntityDetail
       {card}
+      onRatingChange={handleRatingChange}
+      onFavoriteToggle={handleFavoriteToggle}
+      onOrganizedToggle={handleOrganizedToggle}
       onMetadataSave={handleMetadataSave}
+      {ratingBusy}
       posterSize="large"
       tabs={detailTabs}
       actionButtons={heroActions}
