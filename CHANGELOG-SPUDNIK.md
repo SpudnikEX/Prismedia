@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ### Added
 
+- **Bulk edit studio, people and tags.** Select items in any grid (season episodes, Files folder contents, Videos and more) and choose **Edit studio, people & tags…** to set a studio and add or replace people and tags on all of them at once.
 - **Related studios and related people.** Studio and person pages have a Related section at the bottom that lists linked studios or people. Add or remove them in edit mode with the **Related studios** / **Related people** picker under External IDs; the page's normal Save and Cancel apply to it. Links are two-way: linking A to B also shows A on B's page, and removing the link from either page removes it from both. The section is hidden when nothing is linked. Related links don't count toward the content totals shown on cards.
 - **Favorite and Organized badges on cards.** Cards show a pink heart for favorites and a green check for organized items, stacked under the NSFW flame in the top-right corner. Only the flags that are set appear.
 
