@@ -28,7 +28,8 @@ public sealed partial class EntityMetadataApplyService {
         EntityMetadataPatch patch,
         DateTimeOffset now,
         CancellationToken cancellationToken) {
-        if (!fields.Contains("tags") && !fields.Contains("studio") && !fields.Contains("credits")) {
+        if (!fields.Contains("tags") && !fields.Contains("studio") && !fields.Contains("credits")
+            && !fields.Contains("tags:add") && !fields.Contains("credits:add")) {
             return;
         }
 
@@ -39,6 +40,8 @@ public sealed partial class EntityMetadataApplyService {
 
         if (fields.Contains("tags")) {
             await ReplaceTagsAsync(owner.Id, patch.Tags, now, markNsfw: false, cancellationToken);
+        } else if (fields.Contains("tags:add")) {
+            await AddTagsAsync(owner.Id, patch.Tags, now, cancellationToken);
         }
 
         if (fields.Contains("studio")) {
@@ -50,6 +53,8 @@ public sealed partial class EntityMetadataApplyService {
 
         if (fields.Contains("credits")) {
             await ReplaceCreditsAsync(owner.Id, patch.Credits, now, markNsfw: false, cancellationToken);
+        } else if (fields.Contains("credits:add")) {
+            await AddCreditsAsync(owner.Id, patch.Credits, now, cancellationToken);
         }
 
         owner.UpdatedAt = now;
@@ -157,6 +162,62 @@ public sealed partial class EntityMetadataApplyService {
         }
     }
 
+    /// <summary>
+    /// Adds tags without removing the entity's existing ones (the "tags:add" field, used by bulk edit).
+    /// Tags that are already linked are skipped.
+    /// </summary>
+    private async Task AddTagsAsync(Guid entityId, IReadOnlyList<string> tags, DateTimeOffset now, CancellationToken cancellationToken) {
+        var code = RelationshipKind.Tags.ToCode();
+        var existing = await _db.EntityRelationshipLinks
+            .Where(row => row.EntityId == entityId && row.RelationshipCode == code)
+            .Select(row => new { row.TargetEntityId, row.SortOrder })
+            .ToListAsync(cancellationToken);
+        var linked = existing.Select(row => row.TargetEntityId).ToHashSet();
+        var order = existing.Count == 0 ? 0 : existing.Max(row => row.SortOrder) + 1;
+
+        foreach (var name in tags.Where(value => !string.IsNullOrWhiteSpace(value)).Select(value => value.Trim()).Distinct(StringComparer.OrdinalIgnoreCase)) {
+            var tag = await FindEntityByTitleAsync("tag", name, parentEntityId: null, cancellationToken)
+                ?? CreateEntity("tag", name, now);
+            if (!linked.Add(tag.Id)) {
+                continue;
+            }
+
+            AddRelationship(entityId, code, "Tags", tag.Id, tag.KindCode, order++, null, now);
+        }
+    }
+
+    /// <summary>
+    /// Adds people to the cast without removing existing credits (the "credits:add" field, used by
+    /// bulk edit). People who are already credited keep their current roles and characters.
+    /// </summary>
+    private async Task AddCreditsAsync(Guid entityId, IReadOnlyList<CreditPatch> credits, DateTimeOffset now, CancellationToken cancellationToken) {
+        var code = RelationshipKind.Cast.ToCode();
+        var existing = await _db.EntityRelationshipLinks
+            .Where(row => row.EntityId == entityId && row.RelationshipCode == code)
+            .Select(row => new { row.TargetEntityId, row.SortOrder })
+            .ToListAsync(cancellationToken);
+        var linked = existing.Select(row => row.TargetEntityId).ToHashSet();
+        var order = existing.Count == 0 ? 0 : existing.Max(row => row.SortOrder) + 1;
+
+        foreach (var credit in credits.Where(credit => !string.IsNullOrWhiteSpace(credit.Name))) {
+            var personName = credit.Name.Trim();
+            var person = await FindEntityByTitleAsync("person", personName, parentEntityId: null, cancellationToken)
+                ?? CreateEntity("person", personName, now);
+            if (!linked.Add(person.Id)) {
+                continue;
+            }
+
+            var role = string.IsNullOrWhiteSpace(credit.Role) ? "person" : credit.Role.Trim();
+            var metadata = JsonSerializer.Serialize(new {
+                role,
+                character = (string?)null,
+                roles = new[] { role },
+                characters = (string[]?)null
+            });
+            AddRelationship(entityId, code, "Cast", person.Id, person.KindCode, order++, metadata, now);
+        }
+    }
+    
     private async Task SetStudioAsync(Guid entityId, string studioName, DateTimeOffset now, bool markNsfw, CancellationToken cancellationToken) {
         var studio = await FindEntityByTitleAsync("studio", studioName.Trim(), parentEntityId: null, cancellationToken)
             ?? CreateEntity("studio", studioName.Trim(), now);
