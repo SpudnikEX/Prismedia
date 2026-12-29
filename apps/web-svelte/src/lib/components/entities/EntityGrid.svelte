@@ -32,6 +32,7 @@
   import EntityGridPagination from "./EntityGridPagination.svelte";
   import EntityGridTabs from "./EntityGridTabs.svelte";
   import EntityGridToolbar from "./EntityGridToolbar.svelte";
+  import BulkMetadataDialog from "./BulkMetadataDialog.svelte";
   import { computeContainedScrollHeight } from "./entity-grid-viewport.svelte";
   import { useNsfw } from "$lib/nsfw/store.svelte";
   import type { NsfwMode } from "$lib/nsfw/cookie";
@@ -274,6 +275,20 @@
     }),
   );
   const selectedCount = $derived(selectedIds.length);
+  
+  // Bulk "Edit studio, people & tags" for the current selection. Holds the targets while the dialog is open.
+  let bulkMetadataTargets = $state<{ id: string; kind: string }[] | null>(null);
+  const bulkMetadataAction: EntityGridBulkAction = {
+    id: "edit-studio-people-tags",
+    label: "Edit studio, people & tags…",
+    onRun: (ids) => {
+      const kindById = new Map(effectiveCards.map((card) => [card.entity.id, card.entity.kind]));
+      bulkMetadataTargets = ids
+        .map((id) => ({ id, kind: kindById.get(id) ?? "" }))
+        .filter((target) => target.kind !== "");
+    },
+  };
+  const toolbarBulkActions = $derived(bulkLibraryActions ? [...bulkActions, bulkMetadataAction] : bulkActions);
   const selectedCards = $derived(
     selectedCount > 0
       ? effectiveCards.filter((c) => selectedIds.includes(c.entity.id))
@@ -905,7 +920,7 @@
     {allSelectedWanted}
     onRemoveWanted={removeWantedSelection}
     {barsCollapsed}
-    {bulkActions}
+    bulkActions={toolbarBulkActions}
     collectionItems={bulkLibraryActions ? collectionItems : []}
     showNsfwAction={bulkLibraryActions}
     canClearFiltersAndSort={Boolean(
@@ -1050,6 +1065,11 @@
     />
   {/if}
 </section>
+
+
+{#if bulkMetadataTargets}
+  <BulkMetadataDialog targets={bulkMetadataTargets} onClose={() => (bulkMetadataTargets = null)} />
+{/if}
 
 <style>
   /*
