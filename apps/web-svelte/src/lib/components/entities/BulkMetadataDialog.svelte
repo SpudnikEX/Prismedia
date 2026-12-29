@@ -70,7 +70,10 @@
     done = 0;
     failures = [];
     const request = buildRequest();
-    for (const target of targets) {
+    const queue = [...targets];
+    const CONCURRENCY = 4;
+
+    async function saveOne(target: Target) {
       try {
         await updateEntityMetadata(target.id, request, { kind: target.kind });
       } catch (err) {
@@ -78,6 +81,19 @@
       }
       done += 1;
     }
+
+    // The first save creates any brand-new studio, people or tags. Run it alone so parallel
+    // saves can't each create their own copy of the same new name.
+    const first = queue.shift();
+    if (first) await saveOne(first);
+
+    async function worker() {
+      while (queue.length > 0) {
+        const target = queue.shift();
+        if (target) await saveOne(target);
+      }
+    }
+    await Promise.all(Array.from({ length: Math.min(CONCURRENCY, queue.length) }, worker));
     saving = false;
     if (failures.length < targets.length) onSaved?.();
     if (failures.length === 0) close();
